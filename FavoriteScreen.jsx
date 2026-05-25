@@ -1,4 +1,5 @@
 import { View, Text, StyleSheet, FlatList } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import DestinationCard from "../components/DestinationCard";
 
 export default function FavoriteScreen() {
@@ -31,15 +32,39 @@ export default function FavoriteScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>❤️ Favorite Destinasi</Text>
+
+      {/* TITLE */}
+      <View style={styles.titleRow}>
+        <Ionicons
+          name="heart"
+          size={22}
+          color="#ef4444"
+        />
+
+        <Text style={styles.title}>
+          Favorite Destinasi
+        </Text>
+      </View>
 
       <FlatList
         data={favoriteData}
         keyExtractor={(item, index) => index.toString()}
-        renderItem={({ item }) => <DestinationCard item={item} full />}
+        renderItem={({ item }) => (
+          <DestinationCard item={item} full />
+        )}
 
         ListEmptyComponent={
-          <Text style={styles.empty}>Belum ada favorit 😢</Text>
+          <View style={styles.emptyContainer}>
+            <Ionicons
+              name="heart-dislike-outline"
+              size={60}
+              color="gray"
+            />
+
+            <Text style={styles.empty}>
+              Belum ada favorit
+            </Text>
+          </View>
         }
       />
     </View>
@@ -50,15 +75,30 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 10,
+    backgroundColor: "#fff",
   },
+
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    margin: 10,
+  },
+
   title: {
     fontSize: 18,
     fontWeight: "bold",
-    margin: 10,
   },
+
+  emptyContainer: {
+    alignItems: "center",
+    marginTop: 50,
+  },
+
   empty: {
     textAlign: "center",
-    marginTop: 50,
+    marginTop: 10,
     color: "gray",
+    fontSize: 16,
   },
 });

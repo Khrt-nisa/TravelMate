@@ -1,52 +1,34 @@
-import { View, Text, Image, StyleSheet, ScrollView } from "react-native";
+import { View, Text, Image, StyleSheet, TouchableOpacity } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function DetailScreen({ route }) {
-
-  const item = route?.params?.item || {
-    title: "Gunung Bromo",
-    location: "Malang",
-    rating: "4.8",
-    description:
-      "Gunung dengan pemandangan sunrise epik dan pemandangan alam yang luar biasa indah.",
-    image: require("../../assets/images/bromo.jpg"),
-  };
-
-  const imageSource =
-    typeof item.image === "string"
-      ? { uri: item.image }
-      : item.image;
+  const { item } = route.params;
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-    >
-      {/* IMAGE */}
-      <Image source={imageSource} style={styles.image} />
+    <View style={styles.container}>
 
-      {/* CONTENT */}
+      <Image source={item.image} style={styles.image} />
+
       <View style={styles.content}>
+
         <Text style={styles.title}>{item.title}</Text>
 
-        <View style={styles.row}>
-          <Text style={styles.location}>📍 {item.location}</Text>
-          <Text style={styles.rating}>⭐ {item.rating}</Text>
-        </View>
+        <Text style={styles.location}>{item.location}</Text>
 
-        <Text style={styles.desc}>
-          {item.description || "Deskripsi belum tersedia"}
+        <Text style={styles.desc}>{item.description}</Text>
+
+        <Text style={styles.price}>
+          Rp 299.000 / pax
         </Text>
 
-        <View style={styles.infoBox}>
-          <Text style={styles.info}>🕒 Jam buka: 24 jam</Text>
-          <Text style={styles.info}>💰 Tiket: Rp 50.000</Text>
-          <Text style={styles.info}>🚗 Akses: Kendaraan pribadi / jeep</Text>
-        </View>
+        <TouchableOpacity style={styles.button}>
+          <Ionicons name="airplane" size={20} color="white" />
+          <Text style={styles.btnText}>Book Now</Text>
+        </TouchableOpacity>
 
-        {/* SPACER BIAR FULL */}
-        <View style={{ flex: 1 }} />
       </View>
-    </ScrollView>
+
+    </View>
   );
 }
 
@@ -56,55 +38,47 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
 
-  scrollContent: {
-    flexGrow: 1,
-  },
-
   image: {
     width: "100%",
-    height: 260,
+    height: 250,
   },
 
   content: {
-    flex: 1,
-    padding: 15,
+    padding: 20,
   },
 
   title: {
     fontSize: 22,
     fontWeight: "bold",
-    marginBottom: 5,
-  },
-
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 10,
   },
 
   location: {
-    color: "gray",
-  },
-
-  rating: {
-    fontWeight: "bold",
+    color: "#64748b",
+    marginBottom: 10,
   },
 
   desc: {
-    fontSize: 14,
-    color: "#444",
-    lineHeight: 20,
     marginBottom: 15,
   },
 
-  infoBox: {
-    backgroundColor: "#f5f5f5",
-    padding: 12,
-    borderRadius: 10,
+  price: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#4f46e5",
+    marginBottom: 20,
   },
 
-  info: {
-    fontSize: 13,
-    marginBottom: 5,
+  button: {
+    flexDirection: "row",
+    backgroundColor: "#4f46e5",
+    padding: 15,
+    borderRadius: 12,
+    justifyContent: "center",
+    gap: 10,
+  },
+
+  btnText: {
+    color: "white",
+    fontWeight: "bold",
   },
 });

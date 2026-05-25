@@ -1,18 +1,23 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
-  SectionList,
   Text,
   StyleSheet,
   View,
-  Image,
   ScrollView,
+  Animated,
+  TextInput,
+  Image,
+  StatusBar,
 } from "react-native";
+
+import { Ionicons } from "@expo/vector-icons";
 
 import Header from "../components/Header";
 import CategoryList from "../components/CategoryList";
 import DestinationCard from "../components/DestinationCard";
 
 export default function HomeScreen() {
+  const scrollY = useRef(new Animated.Value(0)).current;
 
   const [data] = useState([
     {
@@ -26,18 +31,18 @@ export default function HomeScreen() {
       title: "Gunung Bromo",
       location: "Malang",
       rating: "4.8",
-      description: "Gunung dengan pemandangan sunrise epik",
+      description: "Gunung dengan sunrise epik",
       image: require("../../assets/images/bromo.jpg"),
     },
   ]);
 
   const [trending] = useState([
     {
-      title: "Labuan Bajo",
-      location: "NTT",
+      title: "Gunung Ijen",
+      location: "Banyuwangi",
       rating: "4.9",
-      description: "Surga wisata laut",
-      image: require("../../assets/images/labuanbajo.jpg"),
+      description: "Blue fire fenomena alam",
+      image: require("../../assets/images/ijen.jpg"),
     },
     {
       title: "Raja Ampat",
@@ -48,108 +53,261 @@ export default function HomeScreen() {
     },
   ]);
 
-  // ✅ FIXED sections
-  const sections = [
-    { title: "Kategori", type: "kategori", data: [{}] },
-    { title: "Rekomendasi", type: "rekomendasi", data: [{}] },
-    { title: "Trending 🔥", type: "trending", data: trending },
-    { title: "Top Destination", type: "top", data: [{}] },
-  ];
-
   return (
-    <SectionList
-      ListHeaderComponent={<Header />}
-      sections={sections}
-      keyExtractor={(item, index) => index.toString()}
+    <View style={styles.container}>
+      <StatusBar backgroundColor="#4f46e5" barStyle="light-content" />
 
-      renderSectionHeader={({ section }) => (
-        <Text style={styles.section}>{section.title}</Text>
-      )}
+      <Animated.ScrollView showsVerticalScrollIndicator={false}>
 
-      // 🔥 FIX UTAMA DI SINI
-      renderItem={({ item, section }) => {
+        {/* HEADER */}
+        <View style={styles.headerContainer}>
+          <Header />
 
-        if (section.type === "kategori") {
-          return <CategoryList />;
-        }
+          {/* SEARCH */}
+          <View style={styles.searchBox}>
+            <Ionicons name="search" size={20} color="#94a3b8" />
 
-        if (section.type === "rekomendasi") {
-          return (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              {data.map((item, index) => (
-                <DestinationCard key={index} item={item} />
-              ))}
-            </ScrollView>
-          );
-        }
+            <TextInput
+              placeholder="Mau ke mana hari ini?"
+              placeholderTextColor="#94a3b8"
+              style={styles.searchInput}
+            />
 
-        if (section.type === "trending") {
-          return <DestinationCard item={item} full />;
-        }
+            <Ionicons
+              name="notifications-outline"
+              size={22}
+              color="#0ea5e9"
+            />
+          </View>
+        </View>
 
-        if (section.type === "top") {
-          return (
-            <View style={styles.featuredCard}>
-              <Image
-                source={require("../../assets/images/ijen.jpg")}
-                style={styles.featuredImage}
-              />
-
-              <View style={styles.featuredContent}>
-                <Text style={styles.featuredTitle}>Gunung Ijen</Text>
-                <Text style={styles.featuredLocation}>
-                  Banyuwangi, Jawa Timur
-                </Text>
-
-                <Text style={styles.featuredDesc}>
-                  Gunung Ijen terkenal dengan blue fire yang langka.
-                </Text>
+        {/* MENU */}
+        <View style={styles.menuContainer}>
+          {[
+            { name: "airplane", label: "Pesawat", color: "#38bdf8" },
+            { name: "bed", label: "Hotel", color: "#2563eb" },
+            { name: "restaurant", label: "Kuliner", color: "#f97316" },
+            { name: "car", label: "Transport", color: "#22c55e" },
+          ].map((item, i) => (
+            <View style={styles.menuItem} key={i}>
+              <View
+                style={[
+                  styles.menuIcon,
+                  { backgroundColor: item.color },
+                ]}
+              >
+                <Ionicons name={item.name} size={22} color="white" />
               </View>
-            </View>
-          );
-        }
 
-      }}
-    />
+              <Text style={styles.menuText}>{item.label}</Text>
+            </View>
+          ))}
+        </View>
+
+        {/* KATEGORI */}
+        <View style={styles.sectionRow}>
+          <Ionicons name="grid" size={18} color="#2563eb" />
+          <Text style={styles.section}>Kategori</Text>
+        </View>
+
+        <CategoryList />
+
+        {/* PROMO */}
+        <View style={styles.sectionRow}>
+          <Ionicons name="pricetag" size={18} color="#2563eb" />
+          <Text style={styles.section}>Promo Spesial</Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingLeft: 15,
+            paddingRight: 20, // 🔥 FIX PENTING BIAR TIDAK HILANG
+          }}
+        >
+          <View style={styles.promoCard}>
+            <Image
+              source={require("../../assets/images/pantaibali.jpg")}
+              style={styles.promoImage}
+            />
+
+            <View style={styles.promoContent}>
+              <Text style={styles.promoTitle}>
+                Diskon Liburan Bali
+              </Text>
+
+              <Text style={styles.promoDesc}>
+                Hemat hingga 50%
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.promoCard}>
+            <Image
+              source={require("../../assets/images/bromo.jpg")}
+              style={styles.promoImage}
+            />
+
+            <View style={styles.promoContent}>
+              <Text style={styles.promoTitle}>
+                Trip Gunung Bromo
+              </Text>
+
+              <Text style={styles.promoDesc}>
+                Mulai Rp 299rb
+              </Text>
+            </View>
+          </View>
+        </ScrollView>
+
+        {/* REKOMENDASI */}
+        <View style={styles.sectionRow}>
+          <Ionicons name="compass" size={18} color="#2563eb" />
+          <Text style={styles.section}>Rekomendasi</Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{
+            paddingLeft: 15,
+            paddingRight: 20, // 🔥 FIX PENTING
+          }}
+        >
+          {data.map((item, index) => (
+            <DestinationCard key={index} item={item} />
+          ))}
+        </ScrollView>
+
+        {/* TRENDING */}
+        <View style={styles.sectionRow}>
+          <Ionicons name="flame" size={18} color="#ef4444" />
+          <Text style={styles.section}>Trending</Text>
+        </View>
+
+        {trending.map((item, index) => (
+          <DestinationCard key={index} item={item} full />
+        ))}
+
+        <View style={{ height: 40 }} />
+      </Animated.ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    margin: 15,
-    fontSize: 16,
-    fontWeight: "bold",
+  container: {
+    flex: 1,
+    backgroundColor: "#eef2f7",
   },
 
-  featuredCard: {
-    margin: 15,
+  headerContainer: {
+    backgroundColor: "#4f46e5",
+    paddingBottom: 80,
+  },
+
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: "white",
-    borderRadius: 15,
-    overflow: "hidden",
+
+    marginHorizontal: 18,
+    marginTop: -35,
+
+    paddingHorizontal: 16,
+    borderRadius: 30,
+    height: 55,
+
+    shadowColor: "#000",
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+
+    gap: 10,
+  },
+
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+  },
+
+  menuContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+
+    backgroundColor: "white",
+    marginHorizontal: 15,
+    marginTop: 15,
+
+    paddingVertical: 18,
+    borderRadius: 20,
+
     elevation: 5,
   },
 
-  featuredImage: {
-    width: "100%",
-    height: 200,
+  menuItem: {
+    alignItems: "center",
+    flex: 1,
   },
 
-  featuredContent: {
-    padding: 15,
+  menuIcon: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 8,
   },
 
-  featuredTitle: {
-    fontSize: 18,
+  menuText: {
+    fontSize: 11,
+    fontWeight: "600",
+    color: "#334155",
+  },
+
+  sectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 24,
+    marginBottom: 12,
+    marginHorizontal: 15,
+    gap: 6,
+  },
+
+  section: {
+    fontSize: 16,
     fontWeight: "bold",
+    color: "#0f172a",
   },
 
-  featuredLocation: {
-    color: "gray",
-    marginBottom: 5,
+  promoCard: {
+    width: 240,
+    backgroundColor: "white",
+    borderRadius: 20,
+    overflow: "hidden",
+    marginRight: 12,
+    elevation: 4,
   },
 
-  featuredDesc: {
+  promoImage: {
+    width: "100%",
+    height: 130,
+  },
+
+  promoContent: {
+    padding: 12,
+  },
+
+  promoTitle: {
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+
+  promoDesc: {
+    marginTop: 4,
+    color: "#64748b",
     fontSize: 13,
-    color: "#555",
   },
 });
